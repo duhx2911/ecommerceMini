@@ -3,12 +3,13 @@ package com.shopapi.ecommerceMini.service;
 import com.shopapi.ecommerceMini.domain.Category;
 import com.shopapi.ecommerceMini.dto.response.category.CategoryResponse;
 import com.shopapi.ecommerceMini.dto.request.category.CreateCategoryRequest;
+import com.shopapi.ecommerceMini.exception.BusinessException;
+import com.shopapi.ecommerceMini.exception.ErrorCode;
+import com.shopapi.ecommerceMini.exception.ResourceNotFoundException;
 import com.shopapi.ecommerceMini.mapper.CategoryMapper;
 import com.shopapi.ecommerceMini.repository.CategoryRepository;
 import com.shopapi.ecommerceMini.repository.ProductRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -34,8 +35,8 @@ public class CategoryService {
         Category category = findCategoryOrThrow(id);
 
         if (categoryRepository.existsByNameAndIdNot(request.name(), id)){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Đã tồn tại: " + request.name());
+            throw new BusinessException(ErrorCode.CATEGORY_NAME_DUPLICATED,
+                    "Category '" + request.name() + "' đã tồn tại");
         }
 
         category.setName(request.name());
@@ -43,8 +44,8 @@ public class CategoryService {
     }
     public CategoryResponse create(CreateCategoryRequest request){
         if (categoryRepository.existsByName(request.name())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Đã tồn tại: " + request.name());
+            throw new BusinessException(ErrorCode.CATEGORY_NAME_DUPLICATED,
+                    "Category '" + request.name() + "' đã tồn tại");
         }
         Category saved = categoryRepository.save(new Category(null, request.name()));
         return categoryMapper.toResponse(saved);
@@ -52,7 +53,7 @@ public class CategoryService {
     public void delete(Long id){
         Category category = findCategoryOrThrow(id);
         if (productRepository.existsByCategoryId(id)){
-            throw new  ResponseStatusException(HttpStatus.CONFLICT,
+            throw new BusinessException(ErrorCode.CATEGORY_HAS_PRODUCTS,
                     "Category đang có sản phẩm, không thể xóa");
         }
         categoryRepository.delete(category);
@@ -60,7 +61,6 @@ public class CategoryService {
 
     public Category findCategoryOrThrow(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy category " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("category",id));
     }
 }

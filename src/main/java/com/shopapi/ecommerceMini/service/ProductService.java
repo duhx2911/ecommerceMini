@@ -7,6 +7,7 @@ import com.shopapi.ecommerceMini.dto.request.product.PatchProductRequest;
 import com.shopapi.ecommerceMini.dto.request.product.UpdateProductRequest;
 import com.shopapi.ecommerceMini.dto.response.product.ProductDetailResponse;
 import com.shopapi.ecommerceMini.dto.response.product.ProductResponse;
+import com.shopapi.ecommerceMini.exception.ResourceNotFoundException;
 import com.shopapi.ecommerceMini.mapper.ProductMapper;
 import com.shopapi.ecommerceMini.repository.ProductRepository;
 import org.springframework.http.HttpStatus;
@@ -66,7 +67,6 @@ public class ProductService {
 
     private Product findProductOrThrow(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy sản phẩm " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("sản phẩm", id));
     }
 }
