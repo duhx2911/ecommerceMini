@@ -8,6 +8,8 @@ public enum ErrorCode {
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "Request không đúng định dạng"),
     PAYMENT_METHOD_INVALID(HttpStatus.BAD_REQUEST, "Phương thức thanh toán không hợp lệ"),
     PAYMENT_AMOUNT_EXCEEDED(HttpStatus.BAD_REQUEST, "Số tiền vượt hạn mức"),
+    INVALID_SORT_FIELD(HttpStatus.BAD_REQUEST, "Trường sắp xếp không hợp lệ"),
+
 
     // 404
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Không tìm thấy tài nguyên"),

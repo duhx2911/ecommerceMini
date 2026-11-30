@@ -15,15 +15,15 @@ Base URL: `/api/v1`
 ## Product
 ``` Base product URL: /products ```
 
-| Method | Path         | Mô tả             | Request                                                          | Response              | Status                                  | Quyền  |
-|--------|--------------|-------------------|------------------------------------------------------------------|-----------------------|-----------------------------------------|--------|
-| GET    |              | Danh sách product | Query: keyword, categoryId, minPrice, maxPrice, page, size, sort | Page<ProductResponse> | 200                                     | Public |
-| GET    | /{id}        | Product theo id   | -                                                                | ProductDetailResponse | 200, 404                                | Public |
-| POST   |              | Tạo mới           | {name, description, price, stock, categoryId}                    | ProductResponse       | 201, 400, 404(không tồn tại categoryId) | ADMIN  |
-| PUT    | /{id}        | Cập nhật toàn bộ  | {name, description, price, stock, categoryId}                    | ProductResponse       | 200, 400, 404                           | ADMIN  |
-| PATCH  | /{id}        | Cập nhật 1 phần   | field cần thay đổi                                               | ProductResponse       | 200, 400, 404                           | ADMIN  |
-| DELETE | /{id}        | Xóa               | -                                                                | -                     | 204, 404                                | ADMIN  |
-| POST   | /{id}/images | Ảnh sản phẩm      | multipart/form-data                                              | ImageResponse         | 201, 404                                | ADMIN  |
+| Method | Path         | Mô tả             | Request                                       | Response                      | Status                                  | Quyền  |
+|--------|--------------|-------------------|-----------------------------------------------|-------------------------------|-----------------------------------------|--------|
+| GET    |              | Danh sách product | Query: ("id", "name", "price", "stock")       | PageResponse<ProductResponse> | 200                                     | Public |
+| GET    | /{id}        | Product theo id   | -                                             | ProductDetailResponse         | 200, 404                                | Public |
+| POST   |              | Tạo mới           | {name, description, price, stock, categoryId} | ProductResponse               | 201, 400, 404(không tồn tại categoryId) | ADMIN  |
+| PUT    | /{id}        | Cập nhật toàn bộ  | {name, description, price, stock, categoryId} | ProductResponse               | 200, 400, 404                           | ADMIN  |
+| PATCH  | /{id}        | Cập nhật 1 phần   | field cần thay đổi                            | ProductResponse               | 200, 400, 404                           | ADMIN  |
+| DELETE | /{id}        | Xóa               | -                                             | -                             | 204, 404                                | ADMIN  |
+| POST   | /{id}/images | Ảnh sản phẩm      | multipart/form-data                           | ImageResponse                 | 201, 404                                | ADMIN  |
 
 ## Cart
 ``` Base cart URL: /cart ```

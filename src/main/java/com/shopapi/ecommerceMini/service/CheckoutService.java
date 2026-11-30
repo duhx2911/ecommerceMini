@@ -4,9 +4,7 @@ import com.shopapi.ecommerceMini.config.AppProperties;
 import com.shopapi.ecommerceMini.exception.BusinessException;
 import com.shopapi.ecommerceMini.exception.ErrorCode;
 import com.shopapi.ecommerceMini.payment.PaymentService;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.Map;
