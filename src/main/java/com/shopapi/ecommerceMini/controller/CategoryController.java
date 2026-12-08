@@ -61,7 +61,7 @@ public class CategoryController {
     }
 
     @Operation(summary = "Cập nhật danh mục")
-    @ApiResponse(responseCode = "201", description = "Đã tạo")
+    @ApiResponse(responseCode = "200", description = "Đã cập nhật")
     @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Category không tồn tại",
@@ -77,6 +77,8 @@ public class CategoryController {
     @Operation(summary = "Xóa danh mục")
     @ApiResponse(responseCode = "204", description = "Đã xóa")
     @ApiResponse(responseCode = "404", description = "Category không tồn tại",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Danh mục đang còn hàng",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -39,6 +39,9 @@ public class ProductController {
     @Operation(summary = "Tìm kiếm sản phẩm",
             description = "Lọc theo từ khóa, category, khoảng giá. "
                     + "Sắp xếp theo id, name, price, stock.")
+    @ApiResponse
+    @ApiResponse(responseCode = "400", description = "Sort không hợp lệ",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping
     public PageResponse<ProductResponse> search(
             @Valid @ParameterObject ProductSearchParams params,

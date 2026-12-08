@@ -1,0 +1,1505 @@
+{
+  "info": {
+    "name": "ShopAPI",
+    "description": "Bộ test hồi quy cho ShopAPI. Chạy theo thứ tự các folder: Category → Product → Payment → Lỗi chung → Dọn dẹp. Cần environment có biến baseUrl.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response && pm.response.code >= 400) {",
+          "    pm.test(\"Lỗi đúng định dạng ProblemDetail\", () => {",
+          "        const body = pm.response.json();",
+          "        pm.expect(body).to.have.property(\"status\", pm.response.code);",
+          "        pm.expect(body).to.have.property(\"errorCode\");",
+          "        pm.expect(body).to.have.property(\"timestamp\");",
+          "        pm.expect(body).to.have.property(\"detail\");",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "categoryName",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "categoryName2",
+      "value": ""
+    },
+    {
+      "key": "categoryId2",
+      "value": ""
+    },
+    {
+      "key": "productName",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "longName",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Category",
+      "item": [
+        {
+          "name": "C01. Tạo category A (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"categoryName\", \"Test A \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Có header Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Đúng tên\", () => pm.expect(body.name).to.eql(pm.collectionVariables.get(\"categoryName\")));",
+                  "pm.test(\"Location trỏ đúng id\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/categories/\" + body.id);",
+                  "});",
+                  "pm.collectionVariables.set(\"categoryId\", body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C02. Tạo category B (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"categoryName2\", \"Test B \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"categoryId2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C03. Danh sách category (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test(\"Là một mảng\", () => pm.expect(list).to.be.an(\"array\"));",
+                  "pm.test(\"Có category A và B vừa tạo\", () => {",
+                  "    const ids = list.map(c => String(c.id));",
+                  "    pm.expect(ids).to.include(String(pm.collectionVariables.get(\"categoryId\")));",
+                  "    pm.expect(ids).to.include(String(pm.collectionVariables.get(\"categoryId2\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "C04. Đọc category A (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Đúng category\", () => { pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get(\"categoryId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "C05. Đổi tên category A (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"categoryName\", \"Test A sửa \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tên đã đổi\", () => pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get(\"categoryName\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C06. Lưu lại tên cũ của chính nó (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "// Trùng tên với CHÍNH NÓ thì vẫn được phép (existsByNameAndIdNot)"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C07. Đổi tên A trùng tên B (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode = CATEGORY_NAME_DUPLICATED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"CATEGORY_NAME_DUPLICATED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName2}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C08. Tạo category trùng tên (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode = CATEGORY_NAME_DUPLICATED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"CATEGORY_NAME_DUPLICATED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{categoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C09. Tạo category thiếu tên (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: name\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"name\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C10. Tên chỉ có dấu cách (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: name\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"name\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C11. Tên dài quá 100 ký tự (400)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"longName\", \"x\".repeat(101));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: name\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"name\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{longName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C12. Category không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/categories/999999999"
+          }
+        },
+        {
+          "name": "C13. Id âm (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: id\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"id\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/categories/-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Product",
+      "item": [
+        {
+          "name": "P01. Tạo sản phẩm (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"productName\", \"SP \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Có header Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Gắn đúng category\", () => {",
+                  "    pm.expect(String(body.categoryId)).to.eql(String(pm.collectionVariables.get(\"categoryId\")));",
+                  "    pm.expect(body.categoryName).to.eql(pm.collectionVariables.get(\"categoryName\"));",
+                  "});",
+                  "pm.test(\"ProductResponse không có description\", () => pm.expect(body).to.not.have.property(\"description\"));",
+                  "pm.collectionVariables.set(\"productId\", body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"description\": \"Sản phẩm tạo bởi Postman\",\n  \"price\": 25000000,\n  \"stock\": 10,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P02. Tạo sản phẩm với category không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SP lỗi\",\n  \"price\": 1000000,\n  \"stock\": 1,\n  \"categoryId\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P03. Tạo sản phẩm body rỗng (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: name, price, stock, categoryId\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"name\", \"price\", \"stock\", \"categoryId\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P04. Giá âm và có số lẻ (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: price, stock\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"price\", \"stock\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SP lỗi\",\n  \"price\": -1000.5,\n  \"stock\": -1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P05. Giá không phải số (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = MALFORMED_REQUEST\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"MALFORMED_REQUEST\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SP lỗi\",\n  \"price\": \"abc\",\n  \"stock\": 1,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P06. JSON sai cú pháp (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = MALFORMED_REQUEST\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"MALFORMED_REQUEST\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P07. Đọc chi tiết sản phẩm (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Có description và category lồng bên trong\", () => {",
+                  "    pm.expect(body).to.have.property(\"description\");",
+                  "    pm.expect(String(body.category.id)).to.eql(String(pm.collectionVariables.get(\"categoryId\")));",
+                  "    pm.expect(body.category).to.have.property(\"name\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "P08. Cập nhật toàn bộ (PUT 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Giá và tồn kho theo body mới\", () => {",
+                  "    pm.expect(Number(body.price)).to.eql(24000000);",
+                  "    pm.expect(body.stock).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"description\": \"Đã cập nhật bằng PUT\",\n  \"price\": 24000000,\n  \"stock\": 5,\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P09. PUT thiếu field bắt buộc (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: price, stock, categoryId\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"price\", \"stock\", \"categoryId\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chỉ có tên\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P10. Sửa giá bằng PATCH (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Giá đã đổi\", () => pm.expect(Number(body.price)).to.eql(23000000));",
+                  "pm.test(\"Tên và tồn kho giữ nguyên\", () => {",
+                  "    pm.expect(body.name).to.eql(pm.collectionVariables.get(\"productName\"));",
+                  "    pm.expect(body.stock).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 23000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P11. Chuyển sang category B bằng PATCH (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Đã sang category B\", () => { pm.expect(String(body.categoryId)).to.eql(String(pm.collectionVariables.get(\"categoryId2\"))); });",
+                  "pm.test(\"Giá giữ nguyên\", () => pm.expect(Number(body.price)).to.eql(23000000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P12. Chuyển lại về category A (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Đã về category A\", () => { pm.expect(String(pm.response.json().categoryId)).to.eql(String(pm.collectionVariables.get(\"categoryId\"))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P13. PATCH tên chỉ có dấu cách (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: name\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"name\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P14. PATCH category không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 999999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "P15. Tìm theo từ khóa (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Đúng cấu trúc PageResponse\", () => {",
+                  "    [\"content\", \"page\", \"size\", \"totalElements\", \"totalPages\", \"first\", \"last\"]",
+                  "        .forEach(key => pm.expect(body).to.have.property(key));",
+                  "});",
+                  "pm.test(\"Tìm đúng 1 sản phẩm vừa tạo\", () => {",
+                  "    pm.expect(body.totalElements).to.eql(1);",
+                  "    pm.expect(String(body.content[0].id)).to.eql(String(pm.collectionVariables.get(\"productId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?keyword={{productName}}&size=5"
+          }
+        },
+        {
+          "name": "P16. Lọc theo category và khoảng giá (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const content = pm.response.json().content;",
+                  "pm.test(\"Mọi sản phẩm thuộc category A và đúng khoảng giá\", () => {",
+                  "    content.forEach(p => {",
+                  "        pm.expect(String(p.categoryId)).to.eql(String(pm.collectionVariables.get(\"categoryId\")));",
+                  "        pm.expect(Number(p.price)).to.be.within(20000000, 30000000);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Có sản phẩm vừa tạo\", () => {",
+                  "    const ids = content.map(p => String(p.id));",
+                  "    pm.expect(ids).to.include(String(pm.collectionVariables.get(\"productId\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?categoryId={{categoryId}}&minPrice=20000000&maxPrice=30000000"
+          }
+        },
+        {
+          "name": "P17. Phân trang (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Tối đa 3 phần tử, đúng số trang\", () => {",
+                  "    pm.expect(body.content.length).to.be.at.most(3);",
+                  "    pm.expect(body.page).to.eql(0);",
+                  "    pm.expect(body.size).to.eql(3);",
+                  "    pm.expect(body.first).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?page=0&size=3"
+          }
+        },
+        {
+          "name": "P18. Sắp xếp giá giảm dần (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const prices = pm.response.json().content.map(p => Number(p.price));",
+                  "pm.test(\"Giá giảm dần\", () => {",
+                  "    const sorted = [...prices].sort((a, b) => b - a);",
+                  "    pm.expect(prices).to.eql(sorted);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?size=10&sort=price,desc"
+          }
+        },
+        {
+          "name": "P19. size vượt giới hạn bị cắt về 100 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"size tối đa 100\", () => pm.expect(pm.response.json().size).to.eql(100));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?size=1000"
+          }
+        },
+        {
+          "name": "P20. Trường sắp xếp không hợp lệ (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = INVALID_SORT_FIELD\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"INVALID_SORT_FIELD\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?sort=foo"
+          }
+        },
+        {
+          "name": "P21. Sắp xếp theo field ngoài whitelist (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = INVALID_SORT_FIELD\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"INVALID_SORT_FIELD\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?sort=description"
+          }
+        },
+        {
+          "name": "P22. minPrice lớn hơn maxPrice (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: priceRangeValid\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"priceRangeValid\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products?minPrice=10000000&maxPrice=1000000"
+          }
+        },
+        {
+          "name": "P23. Sản phẩm không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/999999999"
+          }
+        },
+        {
+          "name": "P24. Id âm (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: id\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"id\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Payment",
+      "item": [
+        {
+          "name": "T01. Thanh toán COD (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Trả về COD kèm số tiền\", () => pm.expect(pm.response.text()).to.include(\"COD: 50000\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"cod\",\n  \"amount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T02. Phương thức không hỗ trợ (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = PAYMENT_METHOD_INVALID\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"PAYMENT_METHOD_INVALID\");",
+                  "});",
+                  "pm.test(\"Gợi ý phương thức hỗ trợ\", () => pm.expect(pm.response.json().detail).to.include(\"cod\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"momo\",\n  \"amount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T03. Thiếu số tiền (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = VALIDATION_FAILED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"Báo lỗi ở field: amount\", () => {",
+                  "    const got = pm.response.json().errors.map(e => e.field);",
+                  "    [\"amount\"].forEach(f => pm.expect(got).to.include(f));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"cod\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T04. Vượt hạn mức (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errorCode = PAYMENT_AMOUNT_EXCEEDED\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"PAYMENT_AMOUNT_EXCEEDED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"cod\",\n  \"amount\": 60000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Lỗi chung",
+      "item": [
+        {
+          "name": "E01. Đường dẫn không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = HTTP_404\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"HTTP_404\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/khong-ton-tai"
+          }
+        },
+        {
+          "name": "E02. Sai method HTTP (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"errorCode = HTTP_405\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"HTTP_405\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/payments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Dọn dẹp",
+      "item": [
+        {
+          "name": "D01. Xóa category còn sản phẩm (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errorCode = CATEGORY_HAS_PRODUCTS\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"CATEGORY_HAS_PRODUCTS\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "D02. Xóa sản phẩm (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "D03. Đọc sản phẩm đã xóa (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "D04. Xóa category A (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "D05. Xóa lại category A (404, idempotent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errorCode = RESOURCE_NOT_FOUND\", () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql(\"RESOURCE_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "D06. Xóa category B (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/categories/{{categoryId2}}"
+          }
+        }
+      ]
+    }
+  ]
+}

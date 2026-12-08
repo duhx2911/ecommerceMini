@@ -2,6 +2,7 @@ package com.shopapi.ecommerceMini.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -9,6 +10,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.lang.Nullable;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +19,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestControllerAdvice
@@ -68,12 +71,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HandlerMethodValidationException ex, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
 
-        List<FieldErrorResponse> errors = ex.getParameterValidationResults().stream()
-                .flatMap(result -> result.getResolvableErrors().stream()
-                        .map(error -> new FieldErrorResponse(
-                                result.getMethodParameter().getParameterName(),
-                                error.getDefaultMessage())))
-                .toList();
+        List<FieldErrorResponse> errors = new ArrayList<>();
+
+        // Lỗi bên trong object (@Valid @RequestBody): lấy tên từng field của object
+        ex.getBeanResults().forEach(beanResult ->
+                beanResult.getFieldErrors().forEach(fe ->
+                        errors.add(new FieldErrorResponse(fe.getField(), fe.getDefaultMessage()))));
+
+        // Lỗi của tham số đơn (@Positive Long id): lấy tên tham số
+        ex.getValueResults().forEach(valueResult ->
+                valueResult.getResolvableErrors().forEach(error ->
+                        errors.add(new FieldErrorResponse(
+                                valueResult.getMethodParameter().getParameterName(),
+                                error.getDefaultMessage()))));
 
         ProblemDetail problem = buildProblem(ErrorCode.VALIDATION_FAILED,
                 ErrorCode.VALIDATION_FAILED.getDefaultMessage());
@@ -97,6 +107,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, @Nullable Object body, HttpHeaders headers,
             HttpStatusCode statusCode, WebRequest request) {
+
+        if (body == null && ex instanceof ErrorResponse errorResponse) {
+            body = errorResponse.updateAndGetBody(getMessageSource(), LocaleContextHolder.getLocale());
+        }
 
         if (body instanceof ProblemDetail problem) {
             if (problem.getProperties() == null || !problem.getProperties().containsKey("errorCode")) {
