@@ -1,4 +1,12 @@
 package com.shopapi.ecommerceMini.dto.response;
 
-public record CartItemResponse() {
+import java.math.BigDecimal;
+
+public record CartItemResponse(
+        Long productId,
+        String productName,
+        BigDecimal unitPrice,
+        int quantity,
+        BigDecimal lineTotal
+) {
 }
