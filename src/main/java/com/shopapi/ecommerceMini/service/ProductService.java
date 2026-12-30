@@ -34,9 +34,6 @@ public class ProductService {
         this.productMapper = productMapper;
     }
 
-//    public List<ProductResponse> getAll(){
-//        return productMapper.toResponses(productRepository.findAll());
-//    }
     public ProductDetailResponse getById(Long id) {
         return productMapper.toDetailResponse(findProductOrThrow(id));
     }

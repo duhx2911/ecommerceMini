@@ -1,4 +1,4 @@
-package com.shopapi.ecommerceMini.dto.response;
+package com.shopapi.ecommerceMini.dto.response.cart;
 
 import java.math.BigDecimal;
 import java.util.List;

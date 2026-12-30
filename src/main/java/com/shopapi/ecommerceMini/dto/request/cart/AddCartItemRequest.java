@@ -1,4 +1,4 @@
-package com.shopapi.ecommerceMini.dto.request;
+package com.shopapi.ecommerceMini.dto.request.cart;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
