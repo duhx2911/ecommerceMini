@@ -2,8 +2,6 @@ package com.shopapi.ecommerceMini.domain;
 
 import jakarta.persistence.*;
 
-import java.util.List;
-
 @Entity
 @Table(name = "categories")
 public class Category extends BaseEntity {
@@ -14,9 +12,6 @@ public class Category extends BaseEntity {
 
     @Column(nullable = false, length = 100, unique = true)
     private String name;
-
-    @OneToMany(mappedBy = "category")
-    private List<Product> products;
 
     public  Category() {}
     public Category(Long id, String name) {
