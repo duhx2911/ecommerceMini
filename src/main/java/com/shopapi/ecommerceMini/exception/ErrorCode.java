@@ -18,6 +18,8 @@ public enum ErrorCode {
     CATEGORY_NAME_DUPLICATED(HttpStatus.CONFLICT, "Tên category đã tồn tại"),
     CATEGORY_HAS_PRODUCTS(HttpStatus.CONFLICT, "Category đang có sản phẩm"),
     DATA_CONFLICT(HttpStatus.CONFLICT, "Dữ liệu bị xung đột"),
+    PRODUCT_NOT_AVAILABLE(HttpStatus.CONFLICT, "Sản phẩm đang ngừng bán"),
+    INSUFFICIENT_STOCK(HttpStatus.CONFLICT, "Không đủ hàng trong kho"),
 
     // 500
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Đã có lỗi xảy ra, vui lòng thử lại sau");

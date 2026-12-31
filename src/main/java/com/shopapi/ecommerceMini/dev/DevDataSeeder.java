@@ -2,8 +2,10 @@ package com.shopapi.ecommerceMini.dev;
 
 import com.shopapi.ecommerceMini.domain.Category;
 import com.shopapi.ecommerceMini.domain.Product;
+import com.shopapi.ecommerceMini.domain.User;
 import com.shopapi.ecommerceMini.repository.CategoryRepository;
 import com.shopapi.ecommerceMini.repository.ProductRepository;
+import com.shopapi.ecommerceMini.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -21,10 +23,12 @@ public class DevDataSeeder implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DevDataSeeder.class);
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
 
-    public DevDataSeeder(CategoryRepository categoryRepository, ProductRepository productRepository) {
+    public DevDataSeeder(CategoryRepository categoryRepository, ProductRepository productRepository, UserRepository userRepository) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -45,6 +49,11 @@ public class DevDataSeeder implements CommandLineRunner {
             }
             productRepository.saveAll(products);
             log.info("Đã tạo {} sản phẩm mẫu", products.size());
+        }
+        if (userRepository.count() == 0){
+            userRepository.save(new User("user1@shopapi.vn", "Nguyen Van A"));
+            userRepository.save(new User("user2@shopapi.vn", "Nguyen Van B"));
+            log.info("Đã tạo user mẫu");
         }
     }
 }
